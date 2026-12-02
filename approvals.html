@@ -51,9 +51,9 @@
       const tbl = $("#atbl"), msg = $("#msg");
       const email = (me.email || "").toLowerCase();
       let tab = "approve";
-      let items = [];            // pending_transfers rows
-      let flat = [];             // one entry per tablet (and one per transfer's non-serialized items)
-      const picked = new Set();  // keys: "<transferId>|<assetId>" or "<transferId>|#bulk"
+      let items = [];            
+      let flat = [];             
+      const picked = new Set();  
       let busy = false, lastIdx = -1;
 
       const when = v => String(v || "").slice(0,16).replace("T"," ");
@@ -73,8 +73,7 @@
         if (error){ say(msg, "Could not load: " + error.message); return; }
         items = data || [];
 
-        // Attachments: enumerator_batches (private bucket) via enumerator_batch_assignments.pending_transfer_id.
-        // A record split off by a partial decision points back to its source through parent_id.
+
         if (items.length){
           const ids = [...new Set(items.flatMap(r => [r.id, r.parent_id]).filter(Boolean))];
           const { data: asg, error: aerr } = await sb
@@ -153,7 +152,6 @@
         sync();
       }
 
-      // Keep select-all, helper links and the action bar in step with the ticks (no re-render).
       function sync(){
         const rows = visible().filter(f => decidable(f.r));
         const sa = $("#selall");
@@ -204,7 +202,6 @@
         const old = d.textContent;
         d.disabled = true; d.textContent = "…";
         try {
-          // Private bucket: download as a blob with the user's session, then save under the original name.
           const { data: blob, error } = await sb.storage.from("contractor-attachments").download(d.dataset.attPath);
           if (error) throw error;
           const url = URL.createObjectURL(blob);
@@ -224,7 +221,6 @@
         if (e.target.id === "q-none"){ picked.clear(); render(); }
       });
 
-      // Decide a set of ticked rows. One database call per transfer, covering all its ticked tablets.
       async function decide(keys, act){
         if (busy || !keys.length) return;
         const byT = new Map();
@@ -241,7 +237,7 @@
         say(msg, (act === "approve" ? "Approving" : "Rejecting") + "…", true);
 
         let done = 0; const fails = [];
-        for (const g of byT.values()){              // one transfer at a time: each approval locks and writes the log
+        for (const g of byT.values()){              
           const { error } = await sb.rpc("decide_pending_items", {
             p_id: g.r.id,
             p_approve: act === "approve" ? g.assets : [],
@@ -282,7 +278,6 @@
       $("#f_status").onchange = () => { picked.clear(); lastIdx = -1; load(); };
       $("#refresh").onclick = load;
 
-      // Deep-link from the notification bell: approvals.html?id=<transfer id>
       const wanted = new URLSearchParams(location.search).get("id");
       await load();
       if (wanted){
