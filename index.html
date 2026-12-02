@@ -59,7 +59,7 @@
         $("#re").hidden=false;
         $("#go").textContent="Verify & sign in";
         $("#otp").focus();
-        say(m,"Code sent to "+email()+". Use only the newest code.",true);
+        say(m,"Code sent to "+email()+". Use only the newest code. Never share your Code to anyone",true);
       }
       async function verify(){
         const token=$("#otp").value.replace(/\D/g,"");
@@ -67,7 +67,7 @@
         $("#go").disabled=true;
         const{error}=await sb.auth.verifyOtp({email:email(),token,type:"email"});
         $("#go").disabled=false;
-        if(error)return say(m,"Code rejected: "+error.message+" Send a new code and use only the newest one.");
+        if(error)return say(m,"Code rejected: "+error.message+" Send a new code and use only the newest one. Never share your Code to anyone");
         location.replace("dashboard.html");
       }
 
