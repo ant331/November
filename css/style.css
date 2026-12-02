@@ -219,7 +219,7 @@ button.danger:hover { background: #b91c1c; }
 .msg.bad { background: var(--danger-bg);  color: #991b1b; border-color: #fecaca; }
 .msg[hidden] { display: none; }
 
-/* ---------- Search / filter bar ---------- */
+/* ---------- Search---------- */
 .bar {
   display: flex; flex-wrap: wrap; gap: 10px;
   align-items: center;
@@ -504,7 +504,7 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   box-sizing: border-box;
 }
 
-/* 2. Shrink the logo */
+/* 2. logo */
 #nav img, 
 #nav .brand img {
   max-height: 32px !important;
@@ -514,7 +514,6 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   display: block;
 }
 
-/* 3. Style and SPACE OUT the navigation links */
 #nav a:not(.brand), #nav button:not(.signout) {
   font-size: 15px !important; /* Slightly larger for readability */
   font-weight: 500 !important;
@@ -530,13 +529,12 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   transition: all 0.2s ease-in-out;
 }
 
-/* 4. Change color when Hovered */
+
 #nav a:not(.brand):hover {
   color: var(--heading) !important; /* Deep teal text */
   background-color: #EBE5DA !important; /* Warm beige (site search/hover tone) */
 }
 
-/* 5. Change color when PRESSED / ACTIVE */
 #nav a:not(.brand):active, 
 #nav a.active {
   color: var(--brand-600) !important; /* RTV teal */
@@ -544,7 +542,7 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   font-weight: 600 !important;
 }
 
-/* 6. Group the links and push them to the right side */
+/*  Group the links and push them to the right side */
 #nav > div, #nav > span:not(.brand) {
   display: flex;
   align-items: center;
@@ -556,7 +554,6 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   margin-left: auto !important;
 }
 
-/* 7. Fix the Sign Out button styling */
 #nav .signout, #nav button {
   background: var(--accent) !important; /* Light green, like the site's Donate pill */
   padding: 8px 16px !important;
@@ -574,7 +571,6 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   color: var(--heading) !important;
 }
 
-/* 8. Ensure the user email is styled nicely */
 #nav .user-email, #nav span {
   font-size: 13px;
   color: var(--muted);
@@ -582,7 +578,6 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   margin-right: 16px;
 }
 @media (max-width: 720px) {
-  /* Let the header grow to two rows instead of squeezing everything into one */
   #nav {
     height: auto !important;
     min-height: 0 !important;
@@ -593,7 +588,7 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
   }
   #nav img { max-height: 28px !important; }
 
-  /* Row 1, right side: Sign out only (the long email text is hidden on phones) */
+  /* Row 1, right side */
   #nav > span.who {
     order: 2;
     display: flex;
@@ -607,8 +602,6 @@ button.x:hover { background: var(--danger-bg); color: var(--danger); }
     padding: 6px 12px !important;
   }
 
-  /* Row 2: the page links, full width. They wrap onto a 2nd line if needed,
-     so every page is always visible (nothing hidden behind a swipe). */
   #nav > nav {
     order: 3;
     flex: 0 0 100% !important;
