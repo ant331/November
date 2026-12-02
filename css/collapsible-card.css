@@ -1,4 +1,4 @@
-/* Collapsible cards (same look as the transfer page) */
+/* Collapsible cards */
 .sup-card{padding:0;overflow:hidden}
 .sup-card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px}
 .sup-card>summary::-webkit-details-marker{display:none}
