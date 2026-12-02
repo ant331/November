@@ -1,10 +1,5 @@
 
-/* =========================================
-   MOBILE HEADER FIX (phones / narrow screens)
-   Put this at the VERY END of css/style.css
-   ========================================= */
 @media (max-width: 720px) {
-  /* Let the header grow to two rows instead of squeezing everything into one */
   #nav {
     height: auto !important;
     min-height: 0 !important;
@@ -15,7 +10,6 @@
   }
   #nav img { max-height: 28px !important; }
 
-  /* Row 1, right side: Sign out only (the long email text is hidden on phones) */
   #nav > span.who {
     order: 2;
     display: flex;
@@ -29,8 +23,6 @@
     padding: 6px 12px !important;
   }
 
-  /* Row 2: the page links, full width. They wrap onto a 2nd line if needed,
-     so every page is always visible (nothing hidden behind a swipe). */
   #nav > nav {
     order: 3;
     flex: 0 0 100% !important;
