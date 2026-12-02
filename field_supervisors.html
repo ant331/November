@@ -325,9 +325,6 @@
       const $msg = $("#msg"), $res = $("#res");
       const val = s => $(s).value.trim();
 
-      /* ---------- District scope ----------
-         Admin: sees everything. Everyone else (supervisors, operators): only their own district(s),
-         taken from the user's location. UX guard only: row-level security is the real protection. */
       const isAdmin = me.role === "admin";
       const norm = s => String(s || "").trim().toLowerCase();
       let myDistricts = [];
@@ -353,10 +350,9 @@
       let assignments = new Map();    
       let busy = false;
       let modalEid = null, modalSel = new Set(), modalShowAll = false;
-      let allEm = new Map();          // every EM code in the table, active or not (value = is active)
+      let allEm = new Map();          
 
-      // CRITICAL FIX: Generates a unique ID for the map. 
-      // If the database 'id' column was deleted, it safely falls back to the EM code.
+    
       const getEid = (e) => e.id != null ? String(e.id) : String(e.em);
 
       /* ---------- Modal helpers ---------- */
@@ -740,7 +736,6 @@
       const BULK_MAX = 500;
       let bulkRows = [], bulkBusy = false, bulkTooMany = false;
 
-      // Minimal delimited-text parser: tab (Excel/Sheets paste), semicolon or comma, with "quoted" cells.
       function parseBulkText(text){
         text = String(text || "").replace(/^\uFEFF/, "");
         const first = text.split(/\r?\n/).find(l => l.trim()) || "";
@@ -765,12 +760,12 @@
 
       function buildBulkRows(text){
         let table = parseBulkText(text);
-        if (table.length){                                   // drop a header row if there is one
+        if (table.length){                                   
           const h = table[0].map(x => x.trim());
           if (/^(em|em[\s_-]*(code|no|number)|code)$/i.test(h[0] || "") || /^(full[\s_-]*)?name$/i.test(h[1] || "")) table = table.slice(1);
         }
         bulkTooMany = table.length > BULK_MAX;
-        const seen = new Map();                              // EM -> row number of its first valid occurrence
+        const seen = new Map();                              
         return table.slice(0, BULK_MAX).map((r, i) => {
           const em = (r[0] || "").trim().toUpperCase();
           const name = (r[1] || "").trim().replace(/\s+/g, " ");
@@ -967,7 +962,6 @@
 
       function renderReturn(){
         const d = val("#r_district");
-        // Tablets in the supervisor's own hands. Ones still with an enumerator are collected first (card above).
         const rows = !d ? [] : allAssets.filter(a => a.status === "In Use" && a.current_holder
           && norm(a.current_location) === norm(d) && !rPending.has(a.asset_id)
           && (isAdmin || norm(a.current_holder) === norm(me.email)));
@@ -1023,14 +1017,13 @@
       const cSel = new Set();
       let cBusy = false;
 
-      // Tablets in this district that are with an enumerator ("EM001 · Name"), not with the supervisor.
       function withEnum(d){
         return allAssets.filter(a => a.status === "In Use" && a.current_holder
           && String(a.current_holder).includes(" · ") && norm(a.current_holder) !== norm(me.email)
           && norm(a.current_location) === norm(d) && !rPending.has(a.asset_id));
       }
 
-      if (isAdmin) $("#collectCard").style.display = "none";   // collecting is a supervisor action
+      if (isAdmin) $("#collectCard").style.display = "none";   
       $("#c_district").innerHTML = $("#b_district").innerHTML;
       if ($("#b_district").disabled){ $("#c_district").value = $("#b_district").value; $("#c_district").disabled = true; }
 
