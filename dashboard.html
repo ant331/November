@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>
+    /* Field supervisors have their own page: send them there before anything else loads, so they never
+       see this one. The role is remembered by app.js (guard() still checks it properly). */
+    (function(){try{if(localStorage.getItem("rtv.role")==="field_supervisor"){
+      document.documentElement.style.visibility="hidden";location.replace("field_supervisors.html")}}catch(e){}})();
+  </script>
   <link rel="stylesheet" href="css/style.css">
   <title>Dashboard · RTV Inventory Tracker</title>
 </head>
