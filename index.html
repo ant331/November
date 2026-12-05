@@ -45,6 +45,7 @@
       const show=()=>{card.style.visibility=""};
       const DENIED="This account is not authorised to use the tracker. Ask an admin to add it.";
 
+      // Signed in: go straight to the page this role uses (a field supervisor never sees the dashboard).
       async function enter(){
         let role=cachedRole();
         if(!role){
