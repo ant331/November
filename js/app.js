@@ -8,15 +8,22 @@ const say = (el, t, ok) => { el.hidden = !t; el.className = "msg " + (ok ? "ok" 
 //  ROLE_PAGES: a role listed here may open ONLY these pages.
 //  PAGE_ROLES: a page listed here may be opened ONLY by these roles.
 //  ROLE_HOME : where a role is sent when it opens a page it is not allowed to see.
-const ROLE_PAGES = { field_supervisor: ["field_supervisors", "approvals", "assets"] };
+const ROLE_PAGES = { field_supervisor: ["field_supervisors", "approvals","assets"] };
 const PAGE_ROLES = {
   field_supervisors: ["admin", "operator", "field_supervisor"],
   approvals: ["admin", "operator", "field_supervisor"],   
   request:  ["admin", "operator"],  
-  requests: ["admin", "operator"],
+  requests: ["admin", "operator"], 
   assets:   ["admin", "operator", "field_supervisor"] 
 };
 const ROLE_HOME  = { field_supervisor: "field_supervisors.html" };
+
+// The signed-in role is remembered in this browser so the next page can send a field supervisor to his own
+// page at once, before the (slow) role check finishes. UX only: guard() re-checks the role on every page.
+const ROLE_KEY   = "rtv.role";
+const setRole    = r => { try { r ? localStorage.setItem(ROLE_KEY, r) : localStorage.removeItem(ROLE_KEY); } catch {} };
+const cachedRole = () => { try { return localStorage.getItem(ROLE_KEY); } catch { return null; } };
+const homeFor    = role => Object.prototype.hasOwnProperty.call(ROLE_HOME, role) ? ROLE_HOME[role] : "dashboard.html";
 const NAV = [
   ["dashboard", "Dashboard"],
   ["Transfers", [["transfer", "Transfer Form"], ["request", "Request Items"], ["requests", "Item Requests"]]],
@@ -74,13 +81,14 @@ function wireDropdowns() {
 // Auth guard + header. Resolves {email, role}; redirects to the sign-in page when not allowed.
 async function guard(page) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.replace("index.html"); return never(); }
+  if (!session) { setRole(null); location.replace("index.html"); return never(); }
   const { data: role, error } = await sb.rpc("app_role");
   if (error) { say($("#msg"), "Could not verify your access: " + error.message); return never(); }
-  if (!role) { await sb.auth.signOut(); location.replace("index.html?denied=1"); return never(); }
+  if (!role) { setRole(null); await sb.auth.signOut(); location.replace("index.html?denied=1"); return never(); }
+  setRole(role);   // before any redirect below, so a stale value can never cause a loop
   const only = ROLE_PAGES[role];
   if ((only && !only.includes(page)) || (PAGE_ROLES[page] && !PAGE_ROLES[page].includes(role))) {
-    location.replace(ROLE_HOME[role] || "dashboard.html"); return never();
+    location.replace(homeFor(role)); return never();
   }
   const can = p => only ? only.includes(p) : (!PAGE_ROLES[p] || PAGE_ROLES[p].includes(role));
   const link = (p, l) => `<a href="${p}.html"${p === page ? ' class="on"' : ""}>${esc(l)}</a>`;
@@ -95,7 +103,7 @@ async function guard(page) {
   $("#nav").innerHTML = `<img src="img/logo.png" alt="Raising The Village"><nav>${menu}</nav>` +
     `<span class="who">${esc(session.user.email)} · ${esc(role)}<button class="ghost" id="out">Sign out</button></span>`;
   wireDropdowns();
-  $("#out").onclick = async () => { await sb.auth.signOut(); location.replace("index.html"); };
+  $("#out").onclick = async () => { setRole(null); await sb.auth.signOut(); location.replace("index.html"); };
   return { email: session.user.email, role };
 }
 
